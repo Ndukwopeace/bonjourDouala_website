@@ -20,10 +20,18 @@ function linksIn(html) {
 const directories = await readdir(output, { recursive: true });
 const frameworkErrorPages = new Set(["404/index.html", "_not-found/index.html"]);
 const exportedPaths = directories
-  .filter((file) => file.endsWith("/index.html") && !frameworkErrorPages.has(file))
+  .filter((file) => (file === "index.html" || file.endsWith("/index.html")) && !frameworkErrorPages.has(file))
   .map((file) => `/${file.slice(0, -"index.html".length)}`);
-assert.deepEqual(exportedPaths.sort(), [...expectedPaths].sort(), "Exported route set");
+assert.deepEqual(exportedPaths.sort(), ["/", ...expectedPaths].sort(), "Exported route set");
 assert.deepEqual(locales.flatMap((locale) => pages.map((page) => pagePath(locale, page))), expectedPaths);
+
+const root = await readFile(new URL("index.html", output), "utf8");
+assert.match(root, /<html lang="fr">/, "Root document language");
+assert.match(root, /<meta name="robots" content="noindex, nofollow">/, "Root draft noindex");
+assert.match(root, /<meta http-equiv="refresh" content="0;url=\/fr\/">/, "Root redirects to French");
+assert.deepEqual(linksIn(root), [pagePath("fr", "home")], "Root fallback links to French");
+assert.match(root, /<a href="\/fr\/">[^<]+<\/a>/, "Root fallback has visible link text");
+assert.doesNotMatch(root, /<script\b/i, "Root works without scripts");
 
 for (const locale of locales) {
   for (const page of pages) {
@@ -73,4 +81,4 @@ for (const locale of locales) {
   }
 }
 
-console.log("Verified all ten exported pages, language attributes and switchers, navigation, six catalogue entries, and configured contact links.");
+console.log("Verified the French root entry and all ten localized pages, language attributes and switchers, navigation, six catalogue entries, and configured contact links.");

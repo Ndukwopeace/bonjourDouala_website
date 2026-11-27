@@ -5,6 +5,36 @@ import { locales, pagePath, pages } from "../src/config/routes";
 const origin = `https://${business.domain}`;
 const widths = [320, 390, 768, 1024, 1440, 1920];
 
+test.describe("static root entry", () => {
+  test.use({ javaScriptEnabled: false, locale: "en-US" });
+
+  test("opens the French homepage and refreshes in French", async ({ page }) => {
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/fr\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("main h1")).toBeVisible();
+    expect((await page.reload())?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/fr\/$/);
+  });
+
+  test("provides a keyboard-accessible French fallback", async ({ page }) => {
+    // Suppress automatic navigation to exercise the original fallback markup.
+    await page.route("/", async (route) => {
+      const response = await route.fetch();
+      expect(response.status()).toBe(200);
+      const body = (await response.text()).replace(/<meta http-equiv="refresh"[^>]*>/, "");
+      await route.fulfill({ response, body });
+    });
+    await page.goto("/");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    const fallback = page.getByRole("link", { name: "Accéder à l’accueil de Bonjour Douala" });
+    await page.keyboard.press("Tab");
+    await expect(fallback).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/fr\/$/);
+  });
+});
+
 for (const locale of locales) {
   for (const name of pages) {
     test(`${locale} ${name} export metadata, assets and responsive layout`, async ({ page }) => {
@@ -16,6 +46,8 @@ for (const locale of locales) {
       });
       await page.emulateMedia({ reducedMotion: "reduce" });
       expect((await page.goto(route))?.status()).toBe(200);
+      expect((await page.reload())?.status()).toBe(200);
+      await expect(page).toHaveURL(originURL => originURL.pathname === route);
       await expect(page.locator("main h1")).toHaveCount(1);
       await expect(page).toHaveTitle(new RegExp(`\\| ${business.name}$`));
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
