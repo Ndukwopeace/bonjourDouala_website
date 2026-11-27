@@ -23,6 +23,6 @@ for (const locale of locales) {
     const wholesalePath = pagePath(locale, "wholesale");
     await page.locator(`header a[href="${wholesalePath}"]:visible`).click();
     await expect(page).toHaveURL(new URL(wholesalePath, page.url()).href);
-    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", contactLinks.whatsapp);
+    await expect(page.locator("main").getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", contactLinks.whatsapp);
   });
 }

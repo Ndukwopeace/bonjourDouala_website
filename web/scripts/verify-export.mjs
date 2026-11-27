@@ -30,6 +30,11 @@ for (const locale of locales) {
     const path = pagePath(locale, page);
     const html = await readFile(new URL(`.${path}index.html`, output), "utf8");
     const links = linksIn(html);
+    assert.ok(!links.some((link) => /^tel:/i.test(link)), `${path} has no voice-call links`);
+    const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map((match) => match[1]);
+    assert.deepEqual(scripts, ["/site-interactions.js"], `${path} standalone behavior only`);
+    assert.doesNotMatch(html, /self\.__next_f|<link\b[^>]*\bas="script"[^>]*href="\/_next\/static\//, `${path} has no hydration payload or preload`);
+
     assert.match(html, new RegExp(`<html\\b[^>]*\\blang="${locale}"`), `${path} HTML language`);
 
     const switcher = html.match(/<nav\b[^>]*data-language-switcher[^>]*>(.*?)<\/nav>/s);
@@ -50,16 +55,20 @@ for (const locale of locales) {
     }
 
     if (page === "products") {
-      const products = [...html.matchAll(/<li\b[^>]*data-product-id="([^"]+)"[^>]*>\s*<h2\b[^>]*>([^<]+)<\/h2>/g)]
+      const products = [...html.matchAll(/<li\b[^>]*data-product-id="([^"]+)"[^>]*>[\s\S]*?<h2\b[^>]*>([^<]+)<\/h2>/g)]
         .map((match) => [match[1], match[2]]);
       assert.deepEqual(products, expectedProducts, `${path} catalogue`);
     }
 
     const enquiryPage = page === "contact" || page === "wholesale";
     for (const [kind, target] of Object.entries(contactLinks)) {
-      const prefix = { whatsapp: "https://wa.me/", email: "mailto:", telephone: "tel:" }[kind];
-      assert.deepEqual(links.filter((link) => link.startsWith(prefix)),
-        target && enquiryPage ? [target] : [], `${path} ${kind} destination`);
+      const prefix = { whatsapp: "https://wa.me/", email: "mailto:" }[kind];
+      const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? "";
+      const footer = html.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)?.[1] ?? "";
+      assert.deepEqual(linksIn(main).filter((link) => link.startsWith(prefix)),
+        target && enquiryPage ? [target] : [], `${path} main ${kind} destination`);
+      assert.deepEqual(linksIn(footer).filter((link) => link.startsWith(prefix)),
+        [target], `${path} footer ${kind} destination`);
     }
   }
 }

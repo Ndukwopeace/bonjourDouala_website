@@ -1,3 +1,4 @@
+import { Container, SectionHeading } from "@/components/ui";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -5,23 +6,59 @@ import { business } from "@/config/business";
 import { pagePath, type Locale, type Page } from "@/config/routes";
 import { en } from "@/content/en";
 import { fr } from "@/content/fr";
+import type { Copy } from "@/content/types";
 import { About } from "./about";
 import { Contact } from "./contact";
 import { Home } from "./home";
-import { Products } from "./products";
+import { ProductsPage } from "./products";
 import { Wholesale } from "./wholesale";
 
 const content = { fr, en };
-const views = { home: Home, products: Products, about: About, wholesale: Wholesale, contact: Contact };
+const views = { products: ProductsPage, about: About, wholesale: Wholesale, contact: Contact };
+
+function introduction(copy: Copy, page: Page) {
+  return page === "about" ? copy.interior.aboutIntroduction : copy.pages[page].description;
+}
+
+function InteriorPage({ locale, page, copy }: { locale: Locale; page: Exclude<Page, "home">; copy: Copy }) {
+  const View = views[page];
+
+  return (
+    <>
+      <div className="bg-warm-accent">
+        <Container className="space-y-3 pt-8 pb-10 nav:pt-14 nav:pb-16">
+          <SectionHeading as="h1">{copy.interior.title[page]}</SectionHeading>
+          <p className="max-w-measure text-lg text-link">{introduction(copy, page)}</p>
+        </Container>
+      </div>
+      <View locale={locale} copy={copy} />
+    </>
+  );
+}
 
 export function pageMetadata(locale: Locale, page: Page): Metadata {
-  const { title, description } = content[locale].pages[page];
+  const copy = content[locale];
+  const pageTitle = page === "contact" ? copy.interior.title.contact : copy.pages[page].title;
+  const title = `${pageTitle} | ${business.name}`;
+  const description = introduction(copy, page);
+  const path = pagePath(locale, page);
   return {
-    title: page === "home" ? business.name : `${title} | ${business.name}`,
+    title,
     description,
+    icons: { icon: "/favicon.ico" },
+    openGraph: {
+      type: "website",
+      title,
+      description,
+      siteName: business.name,
+      url: path,
+      locale: locale === "fr" ? "fr_CM" : "en_CM",
+      alternateLocale: locale === "fr" ? "en_CM" : "fr_CM",
+      images: [{ url: "/images/bonjour-douala-logo.png", alt: business.name }],
+    },
     metadataBase: new URL(`https://${business.domain}`),
     alternates: {
-      canonical: pagePath(locale, page),
+      canonical: path,
       languages: { fr: pagePath("fr", page), en: pagePath("en", page) },
     },
     robots: { index: false, follow: false }, // Development content is pending approval.
@@ -30,18 +67,16 @@ export function pageMetadata(locale: Locale, page: Page): Metadata {
 
 export function LocalizedPage({ locale, page }: { locale: Locale; page: Page }) {
   const copy = content[locale];
-  const View = views[page];
   return (
     <>
-      <a className="sr-only focus:not-sr-only focus:inline-block focus:m-4" href="#main">{copy.skip}</a>
+      <a className="skip-link" href="#main">{copy.skip}</a>
       <SiteHeader locale={locale} page={page} copy={copy} />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-        <h1 className="text-3xl font-bold">{page === "home" ? business.name : copy.pages[page].title}</h1>
-        <p className="border-l-4 border-brand-yellow pl-3 text-sm">{copy.draft}</p>
-        {page === "home" && <p>{copy.pages.home.description}</p>}
-        <View locale={locale} copy={copy} />
+      <main id="main" tabIndex={-1}>
+        {page === "home"
+          ? <Home locale={locale} copy={copy} />
+          : <InteriorPage locale={locale} page={page} copy={copy} />}
       </main>
-      <SiteFooter locale={locale} contactLabel={copy.pages.contact.title} />
+      <SiteFooter locale={locale} copy={copy} />
     </>
   );
 }

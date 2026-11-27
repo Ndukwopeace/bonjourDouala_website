@@ -1,24 +1,252 @@
 @import "tailwindcss";
 
-@theme {
-  --color-brand-blue: #003b71;
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fonts/nunito-sans-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+@theme static {
   --color-brand-red: #c8102e;
+  --color-brand-blue: #003b71;
   --color-brand-yellow: #f4b41a;
-  --color-brand-white: #ffffff;
-  --color-brand-tan: #d6a45b;
+
+  --font-sans: "Nunito Sans", system-ui, sans-serif;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.5;
+  --text-body: 1rem;
+  --text-body--line-height: 1.65;
+  --text-section: clamp(1.375rem, 1.15rem + 1vw, 2rem);
+  --text-section--line-height: 1.2;
+  --text-display: clamp(2rem, 1.65rem + 1.5vw, 3.25rem);
+  --text-display--line-height: 1.12;
+  --font-weight-copy: 400;
+  --font-weight-ui: 700;
+  --font-weight-title: 800;
+  --spacing-gutter: clamp(1rem, 4vw, 2.5rem);
+  --spacing-section: clamp(1.5rem, 4vw, 3rem);
+  --spacing-panel: 1.25rem;
+  --spacing-panel-wide: 2rem;
+  --spacing-home-hero: 38.0625rem;
+  --spacing-home-hero-wide: clamp(32rem, 50.35vw, 45.3125rem);
+  --spacing-home-story-wide: 52.75rem;
+  --spacing-home-reseller-wide: 20.75rem;
+  --spacing-target: 2.75rem;
+  --container-site: 72rem;
+  --container-measure: 64ch;
+  --breakpoint-card: 40rem;
+  --breakpoint-nav: 64rem;
+  --radius-control: 0.65rem;
+  --radius-panel: 1rem;
+  --shadow-card: 0 2px 8px rgb(26 45 64 / 0.07);
+  --default-transition-duration: 150ms;
+}
+
+@theme inline {
+  --color-ink: #1a2d40;
+  --color-muted: #465a6d;
+  --color-surface: #ffffff;
+  --color-warm: #fff7e8;
+  --color-placeholder: #f1f3f5;
+  --color-line: #d0dae3;
+  --color-action: var(--color-brand-red);
+  --color-action-hover: #aa0d27;
+  --color-action-active: #8a0a20;
+  --color-on-action: var(--color-surface);
+  --color-link: var(--color-brand-blue);
+  --color-link-active: #002141;
+  --color-focus: var(--color-brand-blue);
+  --color-warm-accent: var(--color-brand-yellow);
 }
 
 @layer base {
+  html {
+    --site-header-height: 4.625rem;
+    scroll-padding-top: var(--site-header-height);
+  }
+
+  @media (width >= 64rem) {
+    html {
+      --site-header-height: 5.1875rem;
+    }
+  }
+
   body {
-    @apply bg-brand-white text-brand-blue antialiased;
+    @apply bg-surface font-sans text-body font-copy text-ink antialiased;
     overflow-wrap: anywhere;
   }
 
-  a {
-    @apply underline underline-offset-4;
+  :focus-visible {
+    @apply outline-2 outline-offset-[3px] outline-focus;
+  }
+}
+
+@layer components {
+  .skip-link {
+    @apply sr-only;
   }
 
-  :focus-visible {
-    @apply outline-2 outline-offset-4 outline-brand-blue;
+  .skip-link:focus {
+    @apply not-sr-only rounded-control bg-surface px-4 py-2 text-link;
+    position: fixed;
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    z-index: 60;
+  }
+
+  .ui-text-link {
+    @apply text-link underline decoration-1 underline-offset-4 hover:decoration-2 active:text-link-active;
+  }
+
+  .ui-control {
+    @apply inline-flex min-h-12 items-center justify-center rounded-xl px-5 py-2 text-center font-ui text-base disabled:cursor-not-allowed disabled:bg-warm disabled:text-muted;
+  }
+
+  .ui-primary {
+    @apply bg-action text-on-action enabled:hover:bg-action-hover enabled:active:bg-action-active;
+  }
+
+  .ui-primary:any-link {
+    @apply hover:bg-action-hover active:bg-action-active;
+  }
+
+  .ui-secondary {
+    @apply bg-link text-on-action enabled:hover:bg-link-active enabled:active:bg-link-active;
+  }
+
+  .ui-secondary:any-link {
+    @apply hover:bg-link-active active:bg-link-active;
+  }
+
+  .nav-link {
+    @apply inline-flex min-h-target min-w-target items-center justify-center rounded-control px-2 py-1 text-label text-link hover:underline hover:underline-offset-4 [&:not([aria-current]):hover]:bg-warm active:bg-warm-accent;
+  }
+
+  .nav-link[aria-current="page"] {
+    @apply font-ui text-link underline decoration-2 underline-offset-6;
+  }
+
+  [data-language-switcher] .nav-link[aria-current="page"] {
+    @apply bg-warm text-link;
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: var(--enter-x, 0px) var(--enter-y, 12px);
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-copy > * {
+      animation: enter 500ms ease-out backwards;
+    }
+
+    .hero-copy > :nth-child(2) {
+      animation-delay: 100ms;
+    }
+
+    .hero-copy > :nth-child(3) {
+      animation-delay: 200ms;
+    }
+
+    [data-reveal="product"][data-entered] {
+      animation: enter 400ms ease-out var(--reveal-delay, 0ms) backwards;
+    }
+
+    [data-reveal="section"][data-entered],
+    [data-reveal^="story-"][data-entered],
+    [data-reveal="reseller"][data-entered] > * {
+      animation: enter 500ms ease-out backwards;
+    }
+
+    [data-reveal="reseller"][data-entered] > :nth-child(2) {
+      animation-delay: 80ms;
+    }
+
+    [data-reveal="reseller"][data-entered] > :nth-child(3) {
+      animation-delay: 160ms;
+    }
+
+    .hero-copy:focus-within > *,
+    [data-reveal][data-entered]:focus-within,
+    [data-reveal="reseller"][data-entered]:focus-within > * {
+      /* Keep the focused control visible without restarting the entrance on blur. */
+      opacity: 1 !important;
+      translate: none !important;
+    }
+
+    @media (width >= 64rem) {
+      [data-reveal="story-image"],
+      [data-reveal="story-copy"] {
+        --enter-y: 0px;
+      }
+
+      [data-reveal="story-image"] {
+        --enter-x: -16px;
+      }
+
+      [data-reveal="story-copy"] {
+        --enter-x: 16px;
+      }
+    }
+
+    .ui-control {
+      transition: background-color 180ms ease, translate 180ms ease;
+    }
+
+    .ui-control:not(:disabled):active {
+      translate: 0 1px;
+    }
+
+    .nav-link {
+      transition: background-color 250ms ease, color 250ms ease;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .ui-control:not(:disabled):hover:not(:active) {
+        translate: 0 -2px;
+      }
+
+      [data-reveal="product"] img {
+        transition: scale 180ms ease;
+      }
+
+      [data-reveal="product"]:hover img {
+        scale: 1.04;
+      }
+    }
+
+    @supports (interactivity: inert) and selector(details::details-content) {
+      .mobile-menu::details-content {
+        transition: content-visibility 250ms allow-discrete;
+      }
+
+      .mobile-menu-panel {
+        transition: opacity 250ms ease, translate 250ms ease;
+      }
+
+      .mobile-menu:not([open]) .mobile-menu-panel {
+        interactivity: inert;
+        opacity: 0;
+        translate: 0 -6px;
+      }
+
+      @starting-style {
+        .mobile-menu[open] .mobile-menu-panel {
+          opacity: 0;
+          translate: 0 -6px;
+        }
+      }
+    }
   }
 }

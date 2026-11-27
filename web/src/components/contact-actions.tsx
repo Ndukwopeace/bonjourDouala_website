@@ -1,15 +1,18 @@
-import { contactLinks } from "@/config/business";
+import { ButtonLink } from "./ui";
+import { business, contactLinks } from "@/config/business";
 import type { Copy } from "@/content/types";
 
-export function ContactActions({ copy }: { copy: Copy }) {
+export function ContactActions({ copy, showDestinations = false }: { copy: Copy; showDestinations?: boolean }) {
   return (
-    <div className="space-y-2">
-      <ul className="flex flex-wrap gap-4">
-        <li><a href={contactLinks.whatsapp}>WhatsApp</a></li>
-        <li><a href={contactLinks.email}>{copy.email}</a></li>
-        {contactLinks.telephone && <li><a href={contactLinks.telephone}>{copy.phone}</a></li>}
-      </ul>
-      <p className="text-sm">{copy.temporaryWhatsapp}</p>
-    </div>
+    <ul className="flex flex-wrap gap-4">
+      <li className="max-w-full space-y-2">
+        <ButtonLink href={contactLinks.whatsapp}>WhatsApp</ButtonLink>
+        {showDestinations && <p className="text-label text-muted">{business.whatsapp}</p>}
+      </li>
+      <li className="max-w-full space-y-2">
+        <ButtonLink variant="secondary" href={contactLinks.email}>{copy.email}</ButtonLink>
+        {showDestinations && <p className="text-label text-muted">{business.email}</p>}
+      </li>
+    </ul>
   );
 }

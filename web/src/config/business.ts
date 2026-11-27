@@ -4,20 +4,19 @@ export const business: {
   whatsapp: string;
   email: string;
   address: string;
-  telephone: string | null;
+  city: string;
   openingHours: string | null;
 } = {
   name: "Bonjour Douala",
   domain: "bonjourdouala.com",
-  whatsapp: "+237 674 438 236", // Owner confirmation required before public deployment.
+  whatsapp: "+237 674 438 236",
   email: "contact@bonjourdouala.com",
   address: "Nyalla Pariso",
-  telephone: null,
+  city: "Douala",
   openingHours: null,
 };
 
 export const contactLinks = {
   whatsapp: `https://wa.me/${business.whatsapp.replace(/\D/g, "")}`,
   email: `mailto:${business.email}`,
-  telephone: business.telephone ? `tel:${business.telephone.replace(/\s/g, "")}` : null,
 };
