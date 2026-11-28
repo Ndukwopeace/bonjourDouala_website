@@ -2,9 +2,9 @@ import { Container, SectionHeading } from "@/components/ui";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { business } from "@/config/business";
+import { business, faviconPath, siteUrl, websiteJsonLd } from "@/config/business";
 import { isPublicIndexingEnabled } from "@/config/indexing";
-import { alternatePagePaths, pagePath, type Locale, type Page } from "@/config/routes";
+import { alternatePagePaths, defaultLocale, pagePath, type Locale, type Page } from "@/config/routes";
 import { en } from "@/content/en";
 import { fr } from "@/content/fr";
 import type { Copy } from "@/content/types";
@@ -46,7 +46,7 @@ export function pageMetadata(locale: Locale, page: Page): Metadata {
   return {
     title,
     description,
-    icons: { icon: "/favicon.ico" },
+    icons: { icon: faviconPath },
     openGraph: {
       type: "website",
       title,
@@ -57,7 +57,7 @@ export function pageMetadata(locale: Locale, page: Page): Metadata {
       alternateLocale: locale === "fr" ? "en_CM" : "fr_CM",
       images: [{ url: "/images/bonjour-douala-logo.png", alt: business.name }],
     },
-    metadataBase: new URL(`https://${business.domain}`),
+    metadataBase: new URL(siteUrl),
     alternates: {
       canonical: path,
       languages: alternatePagePaths(page),
@@ -70,6 +70,9 @@ export function LocalizedPage({ locale, page }: { locale: Locale; page: Page }) 
   const copy = content[locale];
   return (
     <>
+      {locale === defaultLocale && page === "home" && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteJsonLd }} />
+      )}
       <a className="skip-link" href="#main">{copy.skip}</a>
       <SiteHeader locale={locale} page={page} copy={copy} />
       <main id="main" tabIndex={-1}>

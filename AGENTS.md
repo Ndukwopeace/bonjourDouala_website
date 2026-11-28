@@ -49,5 +49,5 @@ Provide all five pages in English and French, with a language switch on each pag
 
 ## Pending decisions and inputs
 
-- The approved stack is Next.js, TypeScript and Tailwind CSS with AWS Amplify static hosting. French is the default language and English is the secondary language. DNS management access is confirmed. AWS account access is pending. Obtain owner approval before provisioning infrastructure or deploying.
+- The approved stack is Next.js, TypeScript and Tailwind CSS with AWS Amplify static hosting. English is the owner-approved default language. Preserve the existing French routes and French-market targeting. DNS management access is confirmed. AWS account access is pending. Obtain owner approval before provisioning infrastructure or deploying.
 - Use the business information and launch gates in the requirements for outstanding hosting and live verification inputs.

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
-import { business, contactLinks } from "../src/config/business.ts";
+import { business, contactLinks, faviconPath, websiteSchema } from "../src/config/business.ts";
 import { isPublicIndexingEnabled } from "../src/config/indexing.ts";
-import { alternatePagePaths, locales, pages, pagePath } from "../src/config/routes.ts";
+import { alternatePagePaths, defaultLocale, locales, pages, pagePath } from "../src/config/routes.ts";
 
 const expectedPaths = [
   "/fr/", "/fr/produits/", "/fr/a-propos/", "/fr/revendeurs/", "/fr/contact/",
@@ -29,18 +29,39 @@ assert.deepEqual(exportedPaths.sort(), ["/", ...expectedPaths].sort(), "Exported
 assert.deepEqual(locales.flatMap((locale) => pages.map((page) => pagePath(locale, page))), expectedPaths);
 
 const root = await readFile(new URL("index.html", output), "utf8");
-assert.match(root, /<html lang="fr">/, "Root document language");
-assert.match(root, /<meta name="robots" content="noindex, nofollow">/, "Root draft noindex");
-assert.match(root, /<meta http-equiv="refresh" content="0;url=\/fr\/">/, "Root redirects to French");
-assert.deepEqual(linksIn(root), [pagePath("fr", "home")], "Root fallback links to French");
-assert.match(root, /<a href="\/fr\/">[^<]+<\/a>/, "Root fallback has visible link text");
-assert.doesNotMatch(root, /<script\b/i, "Root works without scripts");
+const home = pagePath(defaultLocale, "home");
+assert.equal(home, "/en/", "English is the owner-approved default");
+assert.match(root, /<html lang="en">/, "Root document language");
+assert.equal(root.includes('<meta name="robots" content="noindex, nofollow">'), !indexing, "Root indexing policy");
+assert.ok(root.includes(`<meta http-equiv="refresh" content="0;url=${home}">`), "Root directs visitors to English");
+assert.deepEqual(linksIn(root), [home], "Root fallback destination");
+assert.match(root, /<a href="\/en\/">[^<]+<\/a>/, "Root fallback has visible link text");
+
+function websiteSchemas(html) {
+  return [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]));
+}
+
+assert.deepEqual(websiteSchemas(root), [websiteSchema], "Domain-level WebSite structured data");
+assert.doesNotMatch(root.replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""), /<script\b/i);
+assert.ok(root.includes(`<meta property="og:site_name" content="${business.name}">`));
+assert.ok(root.includes(`<link rel="icon" href="${faviconPath}">`));
+
+const icon = await readFile(new URL(`.${faviconPath}`, output));
+assert.equal(icon.readUInt16LE(2), 1, "Favicon is an ICO");
+const frames = Array.from({ length: icon.readUInt16LE(4) }, (_, i) => {
+  const offset = 6 + 16 * i;
+  const payload = icon.readUInt32LE(offset + 12);
+  return [icon.readUInt32BE(payload + 16), icon.readUInt32BE(payload + 20)];
+});
+assert.ok(frames.some(([width, height]) => width === height && width >= 48), "Favicon has a square frame ≥ 48 px");
 
 const errorPage = await readFile(new URL("404.html", output), "utf8");
-assert.match(errorPage, /<h1>Page introuvable<\/h1>/);
+assert.match(errorPage, /<html lang="en">/);
+assert.match(errorPage, /<h1>Page not found<\/h1>/);
 assert.match(errorPage, /<meta name="robots" content="noindex, nofollow">/);
 assert.doesNotMatch(errorPage, /http-equiv=["']refresh|<script\b/i);
-assert.deepEqual(linksIn(errorPage), ["/fr/", "/fr/contact/", "/en/"]);
+assert.deepEqual(linksIn(errorPage), ["/en/", "/en/contact/", "/fr/"]);
 
 const robots = await readFile(new URL("robots.txt", output), "utf8");
 assert.match(robots, /^User-Agent: \*\nAllow: \/$/m);
@@ -62,6 +83,8 @@ for (const locale of locales) {
     const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? "";
     const canonical = [...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((match) => match[1]);
     assert.deepEqual(canonical, [origin + path], `${path} self-canonical`);
+    assert.equal(alternatePagePaths(page)["x-default"], pagePath("en", page));
+    assert.deepEqual(websiteSchemas(html), path === home ? [websiteSchema] : [], `${path} WebSite structured data`);
     const alternates = Object.entries(alternatePagePaths(page)).map(([lang, href]) => [lang, origin + href]);
     const htmlAlternates = [...head.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/gi)]
       .map((match) => match.slice(1));

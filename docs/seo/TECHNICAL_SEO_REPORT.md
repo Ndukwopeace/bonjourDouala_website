@@ -1,5 +1,7 @@
 # BD-P011 — Technical SEO implementation report
 
+> Historical BD-P011 record. The later owner-approved English default, current root indexing policy and English `x-default` are documented in the [brand and locale report](BRAND_IDENTITY_AND_LOCALE_REPORT.md).
+
 ## Readiness
 
 **GO for an authorized protected deployment and hosting verification. NO-GO for public indexing until the owner authorizes activation and the live routing, hostname and response-header checks pass.** The current production site was not modified. The two build modes were exercised on local static artifacts. The workspace export is the protected build. The feature contains no intentional changes to the ten pages’ business copy, visual layout or contact destinations.

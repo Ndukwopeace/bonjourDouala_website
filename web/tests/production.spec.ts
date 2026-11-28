@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { business, contactLinks } from "../src/config/business";
+import { business, contactLinks, websiteSchema } from "../src/config/business";
 import { isPublicIndexingEnabled } from "../src/config/indexing";
 import { alternatePagePaths, locales, pagePath, pages } from "../src/config/routes";
 
@@ -8,18 +8,18 @@ const indexing = isPublicIndexingEnabled();
 const widths = [320, 390, 768, 1024, 1440, 1920];
 
 test.describe("static root entry", () => {
-  test.use({ javaScriptEnabled: false, locale: "en-US" });
+  test.use({ javaScriptEnabled: false, locale: "fr-CM" });
 
-  test("opens the French homepage and refreshes in French", async ({ page }) => {
+  test("opens the English homepage even with a French browser locale", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveURL(/\/fr\/$/);
-    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page).toHaveURL(/\/en\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.locator("main h1")).toBeVisible();
     expect((await page.reload())?.status()).toBe(200);
-    await expect(page).toHaveURL(/\/fr\/$/);
+    await expect(page).toHaveURL(/\/en\/$/);
   });
 
-  test("provides a keyboard-accessible French fallback", async ({ page }) => {
+  test("provides a keyboard-accessible English fallback and brand metadata", async ({ page }) => {
     // Suppress automatic navigation to exercise the original fallback markup.
     await page.route("/", async (route) => {
       const response = await route.fetch();
@@ -28,12 +28,17 @@ test.describe("static root entry", () => {
       await route.fulfill({ response, body });
     });
     await page.goto("/");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    const fallback = page.getByRole("link", { name: "Accéder à l’accueil de Bonjour Douala" });
+    const robots = page.locator('meta[name="robots"]');
+    if (indexing) await expect(robots).toHaveCount(0);
+    else await expect(robots).toHaveAttribute("content", "noindex, nofollow");
+    await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", business.name);
+    await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.ico");
+    expect(JSON.parse(await page.locator('script[type="application/ld+json"]').textContent() ?? "")).toEqual(websiteSchema);
+    const fallback = page.getByRole("link", { name: "Continue to Bonjour Douala" });
     await page.keyboard.press("Tab");
     await expect(fallback).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/fr\/$/);
+    await expect(page).toHaveURL(/\/en\/$/);
   });
 });
 
@@ -55,6 +60,8 @@ for (const locale of locales) {
       await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", origin + route);
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", origin + route);
+      await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", business.name);
+      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", origin + pagePath("en", name));
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", `${locale}_CM`);
       await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.ico");
       for (const [language, path] of Object.entries(alternatePagePaths(name))) {
@@ -162,11 +169,11 @@ test("export includes crawl metadata, favicon and a 404 document", async ({ page
     const missing = await request.get(path, { maxRedirects: 0 });
     expect(missing.status()).toBe(404);
     expect(missing.headers().location).toBeUndefined();
-    expect(await missing.text()).toContain("<h1>Page introuvable</h1>");
+    expect(await missing.text()).toContain("<h1>Page not found</h1>");
   }
   expect((await page.goto("/en/missing-qa-page/"))?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(page).toHaveURL(/\/en\/missing-qa-page\/$/);
-  await page.getByRole("link", { name: "Bonjour Douala English homepage" }).click();
+  await page.getByRole("link", { name: "Bonjour Douala homepage" }).click();
   await expect(page).toHaveURL(/\/en\/$/);
 });

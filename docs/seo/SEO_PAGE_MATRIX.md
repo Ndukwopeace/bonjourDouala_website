@@ -38,4 +38,4 @@ Each FR/EN pair shares the same two absolute hreflang targets in HTML and the si
 | Wholesale | `/fr/revendeurs/` | `/en/wholesale/` | PASS | FAIL |
 | Contact | `/fr/contact/` | `/en/contact/` | PASS | FAIL |
 
-Language codes `fr` and `en` fit the current language-based structure. No country-specific URL variants are needed for this release. French root behavior and optional per-pair `x-default` can coexist. [Google localized versions guidance](https://developers.google.com/search/docs/specialty/international/localized-versions)
+Language codes `fr` and `en` fit the current language-based structure. No country-specific URL variants are needed for this release. The owner-approved English root and per-pair English `x-default` supersede this historical audit’s language fallback observations. See the [brand and locale report](BRAND_IDENTITY_AND_LOCALE_REPORT.md). [Google localized versions guidance](https://developers.google.com/search/docs/specialty/international/localized-versions)

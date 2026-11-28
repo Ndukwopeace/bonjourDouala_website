@@ -45,7 +45,7 @@ Amplify’s Amazon Linux 2023 image supports Node.js 22, but the default patch v
 
 See the [SEO release checklist](seo/SEO_RELEASE_CHECKLIST.md) for the exact console rules, header settings and production indexing configuration.
 
-- Next.js copies `web/public/index.html` to `web/out/index.html`. The static host serves it at `/`. The Next.js route manifest continues to list the localized app routes. It immediately forwards browsers to `/fr/` via an HTML refresh and provides a French fallback link. A host redirect is optional. If the preview already has an exact `/` → `/fr/` 302 rule, it can remain first.
+- The export step generates `web/out/index.html` for `/`. It exposes the domain’s brand metadata and forwards browsers to `/en/` via an immediate HTML refresh, with an English fallback link. Serve this file at the apex root so crawlers can read its signals. Remove an existing exact root-only redirect during the authorized release, and preserve explicitly requested French paths.
 - Serve the ten trailing-slash directory URLs from their own index files. Verify clean URLs without the trailing slash resolve to their canonical counterparts. Preserve each locale’s direct links and language alternates.
 - Configure or retain the fallback for missing paths to serve `/404.html` with HTTP **404**. Test invalid pages and missing assets, and avoid an SPA catch-all rewrite that would serve a 200 response.
 - Serve assets and robots directly, and serve the sitemap when indexing is enabled and preserve draft noindex on the root document and every localized page. If the preview must be private, use access control. Noindex controls indexing. [Amplify redirect and rewrite examples](https://docs.aws.amazon.com/amplify/latest/userguide/redirect-rewrite-examples.html)

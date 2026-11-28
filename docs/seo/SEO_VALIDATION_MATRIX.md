@@ -10,7 +10,7 @@
 | VAL-02 | Production static build and export verifier | PASS | PASS | Next.js webpack build and full export verifier exercised with the matching flag for each artifact. |
 | VAL-03 | Crawl policy on all ten localized pages | PASS | PASS | Default sends `noindex, nofollow`, public omits restrictive metadata. Robots permits crawling in both modes and advertises only the enabled sitemap. |
 | VAL-04 | Sitemap and canonical tags | PASS | PASS | Protected has no sitemap. Index-enabled XML parses and lists the ten unique apex canonical URLs. All ten HTML pages self-canonicalize in both modes. |
-| VAL-05 | Reciprocal HTML hreflang and matching sitemap | PASS | PASS | Five fr/en pairs, each with x-default to its own French path. When enabled the XML map matches all entries. |
+| VAL-05 | Reciprocal HTML hreflang and matching sitemap | PASS | PASS | Five fr/en pairs, each with x-default to its own English path. When enabled the XML map matches all entries. |
 | VAL-06 | Root and missing URL behavior | PASS | PASS | Root document preserved. Custom 404 checked in both exports and browser-tested for missing paths, assets and navigation. |
 | VAL-07 | All routes, internal links, language switching and contact destinations | PASS | PASS | Export verifier covers the routes and destinations in both modes. Full interactive browser coverage applies to protected mode. |
 | VAL-08 | Responsive rendering and keyboard navigation | PASS | NOT TESTED | Full Playwright regression exercises both browser projects and the existing responsive widths. Candidate body HTML matches the previous deployment. |

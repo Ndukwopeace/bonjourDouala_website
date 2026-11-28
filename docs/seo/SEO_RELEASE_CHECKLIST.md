@@ -8,11 +8,11 @@
 - [ ] Under **Hosting → Environment variables → Manage variables**, set the app-wide `BD_PUBLIC_INDEXING` value to `false` or leave it unset. The build and export verifier inherit the same environment variable, and default to protected when it is unset. For a future authorized indexing release, use **Actions → Add variable override** and set `BD_PUBLIC_INDEXING=true` for the approved production branch only. Confirm PR previews and other branches inherit the protected default. The variable is read at build time, so rebuild after changing it. [AWS environment variables](https://docs.aws.amazon.com/amplify/latest/userguide/setting-env-vars.html)
 - [ ] For the authorized manual artifact, from `web/` with the pinned Node version, run `BD_PUBLIC_INDEXING=true npm run build` followed by `BD_PUBLIC_INDEXING=true npm run verify:export`. For protected artifacts, unset the variable or set it to `false` for both commands. Keep the indexable artifact off preview hosts.
 
-The protected export emits `noindex, nofollow` on the ten localized pages and omits the sitemap and its robots.txt declaration. It allows crawling so agents can read the directive. For a confidential preview, enable access control. In public mode the ten localized pages omit the directive and the sitemap lists only those ten. Root and error documents remain `noindex, nofollow` in both modes.
+The protected export emits `noindex, nofollow` on the ten localized pages and omits the sitemap and its robots.txt declaration. It allows crawling so agents can read the directive. For a confidential preview, enable access control. In public mode the ten localized pages omit the directive and the sitemap lists only those ten. The root uses the same protection flag as the ten localized pages, and the error document retains `noindex, nofollow` in both modes.
 
 ## Amplify redirects and rewrites
 
-- [ ] In **Amplify → Hosting → Rewrites and redirects → Manage redirects**, use the JSON editor. Merge the following rules with legitimate existing rules. Put the host rule first and the 404 rule last. Remove any broad rewrite or 404 fallback that targets `/index.html` or the homepage. Retain working static directory handling. If an exact root-only French redirect is already present, it can remain ahead of the 404 rule.
+- [ ] In **Amplify → Hosting → Rewrites and redirects → Manage redirects**, use the JSON editor. Merge the following rules with legitimate existing rules. Put the host rule first and the 404 rule last. Remove any broad rewrite or 404 fallback that targets `/index.html` or the homepage. Retain working static directory handling. Remove any existing apex root-only redirect so the generated root HTML can expose its brand signals and hand visitors to English.
 
 ```json
 [
@@ -33,7 +33,7 @@ The protected export emits `noindex, nofollow` on the ten localized pages and om
 
 - [ ] If the production artifact is accessible on a public Amplify-generated hostname, add a second host-only 301 immediately after the WWW rule. Use the **actual** production branch hostname, in the same format as the WWW rule, as `source`. Set the same apex target and leave `condition` null. Do not match preview branches with a wildcard. Verify the production alias before enabling indexing.
 - [ ] Confirm direct HTTPS WWW routes redirect to the matching apex URL in one host hop, with the query preserved. HTTP may first take the AWS-managed HTTPS upgrade. Verify the actual chain and avoid extra application rules. Do not use paths or query strings in the rule fields. [AWS redirect examples](https://docs.aws.amazon.com/amplify/latest/userguide/redirect-rewrite-examples.html) · [AWS query forwarding](https://docs.aws.amazon.com/amplify/latest/userguide/redirects.html)
-- [ ] Open `/` and verify French Home, then open and refresh both locales directly. Probe a missing root URL, a missing localized URL and a missing image. Expect HTTP 404 and the error document, without a homepage refresh. Verify existing assets and routes still return 200. Amplify may first normalize a missing extensionless URL with a trailing slash.
+- [ ] Open `/` and verify English Home, then open and refresh both locales directly. Probe a missing root URL, a missing localized URL and a missing image. Expect HTTP 404 and the error document, without a homepage refresh. Verify existing assets and routes still return 200. Amplify may first normalize a missing extensionless URL with a trailing slash.
 
 ## Headers, cache invalidation and security
 

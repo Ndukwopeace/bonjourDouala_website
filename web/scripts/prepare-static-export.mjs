@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { copyFile, glob, readFile, rm, writeFile } from "node:fs/promises";
+import { business, faviconPath, siteUrl, websiteJsonLd } from "../src/config/business.ts";
 import { isPublicIndexingEnabled } from "../src/config/indexing.ts";
-import { locales, pagePath, pages } from "../src/config/routes.ts";
+import { defaultLocale, locales, pagePath, pages } from "../src/config/routes.ts";
 
 // These documents are deliberately served with native browser navigation and a
 // standalone behavior script. Fail the build if pages acquire React clients.
@@ -33,6 +34,30 @@ for (const locale of locales) {
     await writeFile(path, staticHtml);
   }
 }
+
+// Serve domain-level brand signals even though the root hands visitors to a locale.
+const home = pagePath(defaultLocale, "home");
+const protectedMeta = isPublicIndexingEnabled() ? "" : '<meta name="robots" content="noindex, nofollow">';
+await writeFile("out/index.html", `<!doctype html>
+<html lang="${defaultLocale}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  ${protectedMeta}
+  <meta http-equiv="refresh" content="0;url=${home}">
+  <title>${business.name}</title>
+  <link rel="icon" href="${faviconPath}">
+  <meta property="og:site_name" content="${business.name}">
+  <meta property="og:url" content="${siteUrl}">
+  <script type="application/ld+json">${websiteJsonLd}</script>
+</head>
+<body>
+  <main>
+    <a href="${home}">Continue to ${business.name}</a>
+  </main>
+</body>
+</html>
+`);
 
 await copyFile(new URL("./404.html", import.meta.url), "out/404.html");
 // Protected artifacts publish no sitemap. An empty URL set is not useful to crawlers.

@@ -20,3 +20,14 @@ export const contactLinks = {
   whatsapp: `https://wa.me/${business.whatsapp.replace(/\D/g, "")}`,
   email: `mailto:${business.email}`,
 };
+
+export const siteUrl = `https://${business.domain}/`;
+export const faviconPath = "/favicon.ico";
+export const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: business.name,
+  alternateName: business.domain,
+  url: siteUrl,
+};
+export const websiteJsonLd = JSON.stringify(websiteSchema).replace(/</g, "\\u003c");

@@ -1,5 +1,6 @@
 export const locales = ["fr", "en"] as const;
 export type Locale = (typeof locales)[number];
+export const defaultLocale = "en" satisfies Locale;
 
 export const slugs = {
   home: { fr: "", en: "" },
@@ -22,6 +23,5 @@ export function pagePath(locale: Locale, page: Page) {
 }
 
 export function alternatePagePaths(page: Page) {
-  const french = pagePath("fr", page);
-  return { fr: french, en: pagePath("en", page), "x-default": french };
+  return { fr: pagePath("fr", page), en: pagePath("en", page), "x-default": pagePath(defaultLocale, page) };
 }
