@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { business } from "@/config/business";
-import { pagePath, type Locale, type Page } from "@/config/routes";
+import { isPublicIndexingEnabled } from "@/config/indexing";
+import { alternatePagePaths, pagePath, type Locale, type Page } from "@/config/routes";
 import { en } from "@/content/en";
 import { fr } from "@/content/fr";
 import type { Copy } from "@/content/types";
@@ -59,9 +60,9 @@ export function pageMetadata(locale: Locale, page: Page): Metadata {
     metadataBase: new URL(`https://${business.domain}`),
     alternates: {
       canonical: path,
-      languages: { fr: pagePath("fr", page), en: pagePath("en", page) },
+      languages: alternatePagePaths(page),
     },
-    robots: { index: false, follow: false }, // Development content is pending approval.
+    robots: isPublicIndexingEnabled() ? undefined : { index: false, follow: false },
   };
 }
 

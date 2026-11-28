@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
-import { glob } from "node:fs/promises";
+import { copyFile, glob, readFile, rm, writeFile } from "node:fs/promises";
+import { isPublicIndexingEnabled } from "../src/config/indexing.ts";
 import { locales, pagePath, pages } from "../src/config/routes.ts";
 
 // These documents are deliberately served with native browser navigation and a
@@ -33,3 +33,7 @@ for (const locale of locales) {
     await writeFile(path, staticHtml);
   }
 }
+
+await copyFile(new URL("./404.html", import.meta.url), "out/404.html");
+// Protected artifacts publish no sitemap. An empty URL set is not useful to crawlers.
+if (!isPublicIndexingEnabled()) await rm("out/sitemap.xml");

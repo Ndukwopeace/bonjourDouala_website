@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
-import { contactLinks } from "../src/config/business.ts";
-import { locales, pages, pagePath } from "../src/config/routes.ts";
+import { business, contactLinks } from "../src/config/business.ts";
+import { isPublicIndexingEnabled } from "../src/config/indexing.ts";
+import { alternatePagePaths, locales, pages, pagePath } from "../src/config/routes.ts";
 
 const expectedPaths = [
   "/fr/", "/fr/produits/", "/fr/a-propos/", "/fr/revendeurs/", "/fr/contact/",
@@ -11,6 +12,8 @@ const expectedProducts = [
   ["bigBread", "BIG bread"], ["smallSlicedBread", "Small Sliced bread"],
   ["kumba", "Kumba"], ["smallRound", "Small round"], ["bigRound", "Big round"], ["banana", "Banana"],
 ];
+const indexing = isPublicIndexingEnabled();
+const origin = `https://${business.domain}`;
 const output = new URL("../out/", import.meta.url);
 
 function linksIn(html) {
@@ -33,10 +36,44 @@ assert.deepEqual(linksIn(root), [pagePath("fr", "home")], "Root fallback links t
 assert.match(root, /<a href="\/fr\/">[^<]+<\/a>/, "Root fallback has visible link text");
 assert.doesNotMatch(root, /<script\b/i, "Root works without scripts");
 
+const errorPage = await readFile(new URL("404.html", output), "utf8");
+assert.match(errorPage, /<h1>Page introuvable<\/h1>/);
+assert.match(errorPage, /<meta name="robots" content="noindex, nofollow">/);
+assert.doesNotMatch(errorPage, /http-equiv=["']refresh|<script\b/i);
+assert.deepEqual(linksIn(errorPage), ["/fr/", "/fr/contact/", "/en/"]);
+
+const robots = await readFile(new URL("robots.txt", output), "utf8");
+assert.match(robots, /^User-Agent: \*\nAllow: \/$/m);
+assert.doesNotMatch(robots, /^Disallow:/im);
+const sitemapDeclaration = robots.match(/^Sitemap: (.+)$/gm) ?? [];
+assert.deepEqual(sitemapDeclaration, indexing ? [`Sitemap: ${origin}/sitemap.xml`] : []);
+
+assert.equal(directories.includes("sitemap.xml"), indexing, "Sitemap exists only for the indexable export");
+const sitemap = indexing ? await readFile(new URL("sitemap.xml", output), "utf8") : "";
+if (indexing) assert.match(sitemap, /<urlset\b[\s\S]*<\/urlset>/);
+const sitemapEntries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]);
+const sitemapPaths = sitemapEntries.map((entry) => entry.match(/<loc>([^<]+)<\/loc>/)?.[1]);
+assert.deepEqual(sitemapPaths.sort(), indexing ? expectedPaths.map((path) => origin + path).sort() : []);
+
 for (const locale of locales) {
   for (const page of pages) {
     const path = pagePath(locale, page);
     const html = await readFile(new URL(`.${path}index.html`, output), "utf8");
+    const head = html.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? "";
+    const canonical = [...head.matchAll(/<link rel="canonical" href="([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(canonical, [origin + path], `${path} self-canonical`);
+    const alternates = Object.entries(alternatePagePaths(page)).map(([lang, href]) => [lang, origin + href]);
+    const htmlAlternates = [...head.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/gi)]
+      .map((match) => match.slice(1));
+    assert.deepEqual(htmlAlternates.sort(), [...alternates].sort(), `${path} language alternates`);
+    const robotsMeta = [...head.matchAll(/<meta name="robots" content="([^"]+)"/gi)].map((match) => match[1]);
+    assert.deepEqual(robotsMeta, indexing ? [] : ["noindex, nofollow"], `${path} indexing policy`);
+    if (indexing) {
+      const entry = sitemapEntries.find((item) => item.includes(`<loc>${origin + path}</loc>`));
+      const sitemapAlternates = [...entry.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
+        .map((match) => match.slice(1));
+      assert.deepEqual(sitemapAlternates.sort(), [...alternates].sort(), `${path} sitemap alternates`);
+    }
     const links = linksIn(html);
     assert.ok(!links.some((link) => /^tel:/i.test(link)), `${path} has no voice-call links`);
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map((match) => match[1]);
@@ -81,4 +118,4 @@ for (const locale of locales) {
   }
 }
 
-console.log("Verified the French root entry and all ten localized pages, language attributes and switchers, navigation, six catalogue entries, and configured contact links.");
+console.log(`Verified ${indexing ? "public-indexing" : "protected"} export: root, 404, robots, sitemap, ten canonical pages, language alternates, navigation, catalogue and contacts.`);

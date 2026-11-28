@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { business, contactLinks } from "../src/config/business";
-import { locales, pagePath, pages } from "../src/config/routes";
+import { isPublicIndexingEnabled } from "../src/config/indexing";
+import { alternatePagePaths, locales, pagePath, pages } from "../src/config/routes";
 
 const origin = `https://${business.domain}`;
+const indexing = isPublicIndexingEnabled();
 const widths = [320, 390, 768, 1024, 1440, 1920];
 
 test.describe("static root entry", () => {
@@ -55,9 +57,12 @@ for (const locale of locales) {
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", origin + route);
       await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute("content", `${locale}_CM`);
       await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.ico");
-      for (const language of locales) {
-        await expect(page.locator(`head link[hreflang="${language}"]`)).toHaveAttribute("href", origin + pagePath(language, name));
+      for (const [language, path] of Object.entries(alternatePagePaths(name))) {
+        await expect(page.locator(`head link[hreflang="${language}"]`)).toHaveAttribute("href", origin + path);
       }
+      const robots = page.locator('meta[name="robots"]');
+      if (indexing) await expect(robots).toHaveCount(0);
+      else await expect(robots).toHaveAttribute("content", "noindex, nofollow");
       await expect(page.locator("footer")).toContainText(`${business.address}, ${business.city}`);
       for (const area of ["footer", ...(name === "contact" || name === "wholesale" ? ["main"] : [])]) {
         await expect(page.locator(`${area} a[href="${contactLinks.whatsapp}"]`)).toHaveCount(1);
@@ -127,15 +132,23 @@ test("mobile menu and skip link are operable by keyboard", async ({ page }) => {
   }).toBe(true);
 });
 
-test("export includes crawl metadata, favicon and a 404 document", async ({ request }) => {
+test("export includes crawl metadata, favicon and a 404 document", async ({ page, request }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
+  const rules = await robots.text();
+  expect(rules).toContain("Allow: /");
+  if (indexing) expect(rules).toContain(`Sitemap: ${origin}/sitemap.xml`);
+  else expect(rules).not.toContain("Sitemap:");
   const sitemap = await request.get("/sitemap.xml");
-  expect(sitemap.status()).toBe(200);
-  const xml = await sitemap.text();
-  for (const locale of locales) {
-    for (const page of pages) expect(xml).toContain(`<loc>${origin}${pagePath(locale, page)}</loc>`);
+  expect(sitemap.status()).toBe(indexing ? 200 : 404);
+  if (indexing) {
+    const urls = await page.evaluate((source) => {
+      const doc = new DOMParser().parseFromString(source, "application/xml");
+      if (doc.querySelector("parsererror")) throw Error("Invalid sitemap XML");
+      return [...doc.getElementsByTagName("loc")].map((item) => item.textContent);
+    }, await sitemap.text());
+    const expected = locales.flatMap((locale) => pages.map((name) => origin + pagePath(locale, name)));
+    expect(urls.sort()).toEqual(expected.sort());
   }
   const titles = await Promise.all(locales.flatMap((locale) => pages.map(async (page) => {
     const response = await request.get(pagePath(locale, page));
@@ -145,5 +158,15 @@ test("export includes crawl metadata, favicon and a 404 document", async ({ requ
   expect(new Set(titles).size).toBe(titles.length);
   expect((await request.get("/favicon.ico")).status()).toBe(200);
   expect((await request.get("/404.html")).status()).toBe(200);
-  expect((await request.get("/en/missing-qa-page/")).status()).toBe(404);
+  for (const path of ["/missing-qa-page/", "/en/missing-qa-page/", "/images/missing-qa-image.webp"]) {
+    const missing = await request.get(path, { maxRedirects: 0 });
+    expect(missing.status()).toBe(404);
+    expect(missing.headers().location).toBeUndefined();
+    expect(await missing.text()).toContain("<h1>Page introuvable</h1>");
+  }
+  expect((await page.goto("/en/missing-qa-page/"))?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page introuvable" })).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/missing-qa-page\/$/);
+  await page.getByRole("link", { name: "Bonjour Douala English homepage" }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
 });

@@ -12,7 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit && tsc --noEmit -p preview/tsconfig.json",
     "build": "next build --webpack && node scripts/prepare-static-export.mjs",
     "verify:export": "node scripts/verify-export.mjs",
-    "preview": "python3 -m http.server 4173 --bind 127.0.0.1 --directory out",
+    "preview": "python3 scripts/serve-export.py",
     "preview:components": "next dev preview --webpack --hostname 127.0.0.1 --port 3101",
     "verify:contrast": "node scripts/verify-contrast.mjs",
     "test:e2e": "playwright test"

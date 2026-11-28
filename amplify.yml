@@ -1,0 +1,17 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install "$(cat web/.nvmrc)"
+        - node --version
+        - npm --prefix web ci
+    build:
+      commands:
+        # Keep this deployment protected even if a branch variable is set.
+        - BD_PUBLIC_INDEXING=false npm --prefix web run build
+        - BD_PUBLIC_INDEXING=false npm --prefix web run verify:export
+  artifacts:
+    baseDirectory: web/out
+    files:
+      - '**/*'

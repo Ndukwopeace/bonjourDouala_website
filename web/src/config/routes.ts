@@ -20,3 +20,8 @@ export function pagePath(locale: Locale, page: Page) {
   const slug = slugs[page][locale];
   return slug ? `/${locale}/${slug}/` : `/${locale}/`;
 }
+
+export function alternatePagePaths(page: Page) {
+  const french = pagePath("fr", page);
+  return { fr: french, en: pagePath("en", page), "x-default": french };
+}
