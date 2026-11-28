@@ -11,9 +11,9 @@ applications:
             - npm --prefix web ci
         build:
           commands:
-            # Keep this deployment protected even if a branch variable is set.
-            - BD_PUBLIC_INDEXING=false npm --prefix web run build
-            - BD_PUBLIC_INDEXING=false npm --prefix web run verify:export
+            - npm --prefix web run build
+            - npm --prefix web run verify:export
+            - test -f web/out/index.html
       artifacts:
         baseDirectory: web/out
         files:
