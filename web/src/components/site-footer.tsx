@@ -13,7 +13,7 @@ export function SiteFooter({ locale, copy }: { locale: Locale; copy: Copy }) {
         <div className="grid gap-8 sm:grid-cols-2 nav:grid-cols-[1.1fr_1fr_.9fr]">
           <div className="space-y-2">
             <a className={`${footerLink} rounded-xl bg-surface px-3 py-2`} href={pagePath(locale, "home")}>
-              <BrandMark />
+              <BrandMark size="footer" />
             </a>
             <p className="text-label">{copy.home.slogan}</p>
           </div>

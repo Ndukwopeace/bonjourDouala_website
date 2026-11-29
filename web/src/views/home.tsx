@@ -55,7 +55,7 @@ export function Home({ locale, copy }: { locale: Locale; copy: Copy }) {
         <div className="space-y-4" data-reveal="story-copy">
           <h2 id="home-story" className={sectionHeading}>{home.storyTitle}</h2>
           <p className="text-lg leading-snug nav:text-xl">{home.storySummary}</p>
-          <ButtonLink className={mobileAction} href={pagePath(locale, "about")}>{copy.pages.about.title}</ButtonLink>
+          <ButtonLink className={mobileAction} href={pagePath(locale, "about")}>{home.storyAction}</ButtonLink>
         </div>
       </section>
 

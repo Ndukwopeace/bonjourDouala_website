@@ -2,7 +2,7 @@ import { Container, SectionHeading } from "@/components/ui";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { business, faviconPath, siteUrl, websiteJsonLd } from "@/config/business";
+import { brandLogo, business, faviconPath, siteUrl, websiteJsonLd } from "@/config/business";
 import { isPublicIndexingEnabled } from "@/config/indexing";
 import { alternatePagePaths, defaultLocale, pagePath, type Locale, type Page } from "@/config/routes";
 import { en } from "@/content/en";
@@ -39,10 +39,10 @@ function InteriorPage({ locale, page, copy }: { locale: Locale; page: Exclude<Pa
 
 export function pageMetadata(locale: Locale, page: Page): Metadata {
   const copy = content[locale];
-  const pageTitle = page === "contact" ? copy.interior.title.contact : copy.pages[page].title;
+  const { title: pageTitle, description } = copy.seo[page];
   const title = `${pageTitle} | ${business.name}`;
-  const description = introduction(copy, page);
   const path = pagePath(locale, page);
+  const image = brandLogo.sharing;
   return {
     title,
     description,
@@ -55,8 +55,9 @@ export function pageMetadata(locale: Locale, page: Page): Metadata {
       url: path,
       locale: locale === "fr" ? "fr_CM" : "en_CM",
       alternateLocale: locale === "fr" ? "en_CM" : "fr_CM",
-      images: [{ url: "/images/bonjour-douala-logo.png", alt: business.name }],
+      images: [image],
     },
+    twitter: { card: "summary", title, description, images: [image] },
     metadataBase: new URL(siteUrl),
     alternates: {
       canonical: path,

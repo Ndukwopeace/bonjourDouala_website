@@ -35,7 +35,7 @@ export function About({ locale, copy }: { locale: Locale; copy: Copy }) {
           <p className="font-ui text-link">{copy.home.slogan}</p>
         </section>
       </Container>
-      <ContactBand locale={locale} label={interior.contactAction} title={interior.aboutQuestion} />
+      <ContactBand locale={locale} label={interior.contactAction} title={interior.aboutQuestion} related={{ page: "products", label: interior.aboutCatalogueAction }} />
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { business, contactLinks, websiteSchema } from "../src/config/business";
+import { brandLogo, business, contactLinks, websiteSchema } from "../src/config/business";
 import { isPublicIndexingEnabled } from "../src/config/indexing";
 import { alternatePagePaths, locales, pagePath, pages } from "../src/config/routes";
 
@@ -57,7 +57,31 @@ for (const locale of locales) {
       await expect(page).toHaveURL(originURL => originURL.pathname === route);
       await expect(page.locator("main h1")).toHaveCount(1);
       await expect(page).toHaveTitle(new RegExp(`\\| ${business.name}$`));
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
+      const title = await page.title();
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      expect(description).toBeTruthy();
+      for (const channel of ["og", "twitter"]) {
+        await expect(page.locator(`meta[content][${channel === "og" ? "property" : "name"}="${channel}:title"]`)).toHaveAttribute("content", title);
+        await expect(page.locator(`meta[content][${channel === "og" ? "property" : "name"}="${channel}:description"]`)).toHaveAttribute("content", description!);
+      }
+      await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary");
+      for (const tag of ['meta[property="og:image"]', 'meta[name="twitter:image"]']) {
+        await expect(page.locator(tag)).toHaveAttribute("content", origin + brandLogo.sharing.url);
+        await expect(page.locator(tag)).toHaveAttribute("content", /^https:\/\/bonjourdouala\.com\/images\/[\w-]+\.png$/);
+      }
+      for (const area of ["header", "footer"]) {
+        const logo = page.locator(`${area} img[src="${brandLogo.primary.src}"]`);
+        await expect(logo).toHaveAttribute("alt", business.name);
+        await expect(logo).toHaveAttribute("width", String(brandLogo.primary.width));
+        await expect(logo).toHaveAttribute("height", String(brandLogo.primary.height));
+        await expect(logo).toHaveAttribute("src", /^\/images\/[\w-]+\.svg$/);
+        await logo.scrollIntoViewIfNeeded();
+        await expect(logo).toBeVisible();
+        expect(await logo.evaluate(async (image: HTMLImageElement) => (await image.decode(), image.naturalWidth))).toBeGreaterThan(0);
+        // Keep the official logo prominent: at least 56 CSS px tall in both header and footer.
+        expect((await logo.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(56);
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", origin + route);
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", origin + route);
       await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", business.name);
@@ -99,6 +123,16 @@ for (const locale of locales) {
         expect(layout).toEqual({ viewport: width, scrollWidth: width, headerTop: 0, headerHeight: width < 1024 ? 74 : 83, mainTop: width < 1024 ? 74 : 83, fixed: "fixed" });
       }
 
+      const related = {
+        home: ["products", "wholesale", "about"],
+        products: ["wholesale", "contact"],
+        about: ["products", "contact"],
+        wholesale: ["products", "contact"],
+        contact: [],
+      } as const;
+      for (const destination of related[name]) {
+        await expect(page.locator(`main a[href="${pagePath(locale, destination)}"]`).first()).toHaveText(/.+/);
+      }
       const active = page.locator("header nav:not([data-language-switcher]) a[aria-current=page]:visible");
       await expect(active).toHaveAttribute("href", route);
       const images = page.locator("main img");
@@ -163,7 +197,11 @@ test("export includes crawl metadata, favicon and a 404 document", async ({ page
   })));
   expect(titles.every(Boolean)).toBe(true);
   expect(new Set(titles).size).toBe(titles.length);
-  expect((await request.get("/favicon.ico")).status()).toBe(200);
+  for (const [path, type] of [["/favicon.ico", /icon/], [brandLogo.primary.src, /^image\/svg\+xml/], [brandLogo.sharing.url, /^image\/png/]] as const) {
+    const asset = await request.get(path);
+    expect(asset.status()).toBe(200);
+    expect(asset.headers()["content-type"]).toMatch(type);
+  }
   expect((await request.get("/404.html")).status()).toBe(200);
   for (const path of ["/missing-qa-page/", "/en/missing-qa-page/", "/images/missing-qa-image.webp"]) {
     const missing = await request.get(path, { maxRedirects: 0 });

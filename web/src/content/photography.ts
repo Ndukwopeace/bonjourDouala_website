@@ -7,21 +7,28 @@ function stockPhoto(filename: string, fr: string, en: string): Photograph {
   return { src: `/images/stock/${filename}.webp`, alt: { fr, en } };
 }
 
+const largeWhiteLoaf = stockPhoto(
+  "big-bread",
+  "Pain blanc tranché sur une planche en bois",
+  "Sliced white loaf on a wooden board",
+);
+const slicedWhiteLoaf = stockPhoto(
+  "small-sliced-bread",
+  "Pain de mie blanc tranché sur une planche en bois",
+  "Sliced white sandwich loaf on a wooden board",
+);
+
+// The hero uses larger derivatives of the same licensed photographs and framing.
 export const homePhotography = {
-  heroMobile: "/images/stock/hero-mobile.webp",
-  hero: stockPhoto("hero", "Pains ronds et tranches de pain sur une planche en bois", "Round loaves and slices of bread on a wooden board"),
+  heroMobile: "/images/stock/small-sliced-bread-hero.webp",
+  hero: { ...largeWhiteLoaf, src: "/images/stock/big-bread-hero.webp" },
   story: stockPhoto("story", "Des mains saupoudrent de farine une pâte à pain", "Hands dusting bread dough with flour"),
 };
 
 export const productPhotography: Partial<Record<Product, Photograph>> = {
-  bigBread: stockPhoto("big-bread", "Grand pain doré entamé sur une planche", "Large golden loaf with slices cut from it on a board"),
-  smallSlicedBread: stockPhoto("small-sliced-bread", "Pain de mie tranché sur une planche", "Sliced sandwich loaf on a board"),
-  smallRound: stockPhoto("small-round", "Petits pains ronds à la croûte dorée", "Small round rolls with golden crusts"),
-  bigRound: stockPhoto("big-round", "Grand pain rond tressé à la croûte dorée", "Large round braided loaf with a golden crust"),
+  bigBread: largeWhiteLoaf,
+  smallSlicedBread: slicedWhiteLoaf,
+  smallRound: stockPhoto("small-round", "Petits pains ronds et dorés", "Small golden rolls"),
 };
 
-export const wholesalePhotography = stockPhoto(
-  "wholesale",
-  "Pains présentés dans un panier en boulangerie",
-  "Bread arranged in a bakery display basket",
-);
+export const wholesalePhotography = slicedWhiteLoaf;

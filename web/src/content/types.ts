@@ -2,6 +2,7 @@ import type { Page } from "@/config/routes";
 import type { Product } from "./products";
 
 export type Copy = {
+  seo: Record<Page, { title: string; description: string }>;
   pages: Record<Page, { title: string; description: string }>;
   home: {
     slogan: string;
@@ -12,6 +13,7 @@ export type Copy = {
     storySummary: string;
     wholesaleSummary: string;
     storyTitle: string;
+    storyAction: string;
     wholesaleTitle: string;
     wholesaleAction: string;
     footerNavigation: string;
@@ -23,6 +25,9 @@ export type Copy = {
     visionHeading: string;
     vision: string;
     contactAction: string;
+    productsWholesaleAction: string;
+    aboutCatalogueAction: string;
+    wholesaleContactAction: string;
     productQuestion: string;
     aboutQuestion: string;
     distributionHeading: string;
@@ -31,6 +36,8 @@ export type Copy = {
     bulk: string;
     wholesaleAction: string;
     wholesaleGuidance: string;
+    wholesaleWhatsappAction: string;
+    wholesaleEmailAction: string;
     processHeading: string;
     partnershipHeading: string;
     partnership: string;

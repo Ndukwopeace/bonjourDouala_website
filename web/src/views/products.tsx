@@ -36,7 +36,7 @@ export function ProductsPage({ locale, copy }: { locale: Locale; copy: Copy }) {
       <Container className="py-section">
         <Products locale={locale} copy={copy} prioritizeFirstImage />
       </Container>
-      <ContactBand locale={locale} label={copy.interior.contactAction} title={copy.interior.productQuestion} />
+      <ContactBand locale={locale} label={copy.interior.contactAction} title={copy.interior.productQuestion} related={{ page: "wholesale", label: copy.interior.productsWholesaleAction }} />
     </>
   );
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
-import { business, contactLinks, faviconPath, websiteSchema } from "../src/config/business.ts";
+import { brandLogo, business, contactLinks, faviconPath, websiteSchema } from "../src/config/business.ts";
 import { isPublicIndexingEnabled } from "../src/config/indexing.ts";
 import { alternatePagePaths, defaultLocale, locales, pages, pagePath } from "../src/config/routes.ts";
 
@@ -46,6 +46,19 @@ assert.deepEqual(websiteSchemas(root), [websiteSchema], "Domain-level WebSite st
 assert.doesNotMatch(root.replace(/<script type="application\/ld\+json">[^<]+<\/script>/g, ""), /<script\b/i);
 assert.ok(root.includes(`<meta property="og:site_name" content="${business.name}">`));
 assert.ok(root.includes(`<link rel="icon" href="${faviconPath}">`));
+assert.ok(root.includes(`<meta property="og:image" content="${origin}${brandLogo.sharing.url}">`));
+assert.ok(root.includes(`<meta name="twitter:image" content="${origin}${brandLogo.sharing.url}">`));
+
+// Independent brand-asset checks: these do not trust the config values above.
+const sharingImagePattern = /^https:\/\/bonjourdouala\.com\/images\/[\w-]+\.png$/;
+assert.match(`${origin}${brandLogo.sharing.url}`, sharingImagePattern, "Sharing image is an absolute PNG URL");
+const sharingPng = await readFile(new URL(`.${brandLogo.sharing.url}`, output));
+assert.equal(sharingPng.toString("latin1", 1, 4), "PNG", "Sharing image is a PNG file");
+assert.deepEqual([sharingPng.readUInt32BE(16), sharingPng.readUInt32BE(20)],
+  [brandLogo.sharing.width, brandLogo.sharing.height], "Sharing image dimensions match metadata");
+assert.match(brandLogo.primary.src, /^\/images\/[\w-]+\.svg$/, "Header and footer logo is the SVG master");
+assert.ok((await readFile(new URL(`.${brandLogo.primary.src}`, output)))
+  .equals(await readFile(new URL(`../${brandLogo.master}`, import.meta.url))), "Published logo matches the owner's SVG master");
 
 const icon = await readFile(new URL(`.${faviconPath}`, output));
 assert.equal(icon.readUInt16LE(2), 1, "Favicon is an ICO");
@@ -54,7 +67,9 @@ const frames = Array.from({ length: icon.readUInt16LE(4) }, (_, i) => {
   const payload = icon.readUInt32LE(offset + 12);
   return [icon.readUInt32BE(payload + 16), icon.readUInt32BE(payload + 20)];
 });
-assert.ok(frames.some(([width, height]) => width === height && width >= 48), "Favicon has a square frame ≥ 48 px");
+for (const size of [48, 64]) {
+  assert.ok(frames.some(([width, height]) => width === size && height === size), `Favicon has a square ${size} px frame`);
+}
 
 const errorPage = await readFile(new URL("404.html", output), "utf8");
 assert.match(errorPage, /<html lang="en">/);
@@ -96,6 +111,9 @@ for (const locale of locales) {
       const sitemapAlternates = [...entry.matchAll(/<xhtml:link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
         .map((match) => match.slice(1));
       assert.deepEqual(sitemapAlternates.sort(), [...alternates].sort(), `${path} sitemap alternates`);
+    }
+    for (const tag of [/<meta property="og:image" content="([^"]+)"/, /<meta name="twitter:image" content="([^"]+)"/]) {
+      assert.match(head.match(tag)?.[1] ?? "", sharingImagePattern, `${path} sharing image`);
     }
     const links = linksIn(html);
     assert.ok(!links.some((link) => /^tel:/i.test(link)), `${path} has no voice-call links`);

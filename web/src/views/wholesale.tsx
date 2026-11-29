@@ -1,7 +1,7 @@
 import { ContactActions } from "@/components/contact-actions";
 import { ResponsiveImage } from "@/components/responsive-image";
-import { Container, SectionHeading } from "@/components/ui";
-import type { Locale } from "@/config/routes";
+import { Container, SectionHeading, TextLink } from "@/components/ui";
+import { pagePath, type Locale } from "@/config/routes";
 import { wholesalePhotography } from "@/content/photography";
 import type { Copy } from "@/content/types";
 
@@ -36,6 +36,8 @@ export function Wholesale({ locale, copy }: { locale: Locale; copy: Copy }) {
           <SectionHeading>{interior.wholesaleAction}</SectionHeading>
           <p>{interior.wholesaleGuidance}</p>
           <ContactActions copy={copy} />
+          <p><TextLink href={pagePath(locale, "products")}>{copy.home.catalogueAction}</TextLink></p>
+          <p><TextLink href={pagePath(locale, "contact")}>{interior.wholesaleContactAction}</TextLink></p>
         </section>
       </div>
     </Container>

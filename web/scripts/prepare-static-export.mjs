@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { copyFile, glob, readFile, rm, writeFile } from "node:fs/promises";
-import { business, faviconPath, siteUrl, websiteJsonLd } from "../src/config/business.ts";
+import { brandLogo, business, faviconPath, siteUrl, websiteJsonLd } from "../src/config/business.ts";
 import { isPublicIndexingEnabled } from "../src/config/indexing.ts";
 import { defaultLocale, locales, pagePath, pages } from "../src/config/routes.ts";
 
@@ -37,6 +37,7 @@ for (const locale of locales) {
 
 // Serve domain-level brand signals even though the root hands visitors to a locale.
 const home = pagePath(defaultLocale, "home");
+const sharingImage = new URL(brandLogo.sharing.url, siteUrl);
 const protectedMeta = isPublicIndexingEnabled() ? "" : '<meta name="robots" content="noindex, nofollow">';
 await writeFile("out/index.html", `<!doctype html>
 <html lang="${defaultLocale}">
@@ -49,6 +50,15 @@ await writeFile("out/index.html", `<!doctype html>
   <link rel="icon" href="${faviconPath}">
   <meta property="og:site_name" content="${business.name}">
   <meta property="og:url" content="${siteUrl}">
+  <meta property="og:title" content="${business.name}">
+  <meta property="og:image" content="${sharingImage}">
+  <meta property="og:image:alt" content="${brandLogo.sharing.alt}">
+  <meta property="og:image:width" content="${brandLogo.sharing.width}">
+  <meta property="og:image:height" content="${brandLogo.sharing.height}">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="${business.name}">
+  <meta name="twitter:image" content="${sharingImage}">
+  <meta name="twitter:image:alt" content="${brandLogo.sharing.alt}">
   <script type="application/ld+json">${websiteJsonLd}</script>
 </head>
 <body>

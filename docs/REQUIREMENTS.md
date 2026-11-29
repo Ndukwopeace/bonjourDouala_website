@@ -4,7 +4,9 @@ Follow the latest owner-confirmed requirements. Retain the [Project Book](Bonjou
 
 ## Business information supplied
 
-The owner approved the right-hand variation in [Logos.pdf](Logos.pdf) as the official logo. It uses gold wheat above the blue “BONJOUR” and red “DOUALA” wordmark on a pale cream background. Preserve the original artwork, colours and proportions. The app uses a lossless PNG extracted directly from the PDF.
+On 29 November 2026 the owner confirmed the SVG `BONJOURDOUALA-LOGO-V1.svg` as the official logo master, and asked that it be visible and noticeable. Use the original artwork, including the wheat emblem and “Sarl” wordmark, in the site navigation and footer. The earlier `BONJOURDOUALA-LOGO-V4.png` and [Logos.pdf](Logos.pdf) are retained as historical references. See the [asset register](IMAGE_SOURCES.md) for the master and derivatives.
+
+**Confirmed manufacturing scope.** Bonjour Douala makes soft white bread varieties known locally as gâteau, Kumba and Agege bread. French-style crusty bread, baguettes, confectionery cakes and pastries are outside the manufacturing scope. Keep these exclusions out of commercial keyword targets, public imagery, metadata and structured data. Retain the six approved catalogue names until their mapping to the local bread terms is confirmed. See the [local keyword research](seo/LOCAL_BREAD_KEYWORD_RESEARCH.md).
 
 **Confirmed launch catalogue**
 
@@ -60,5 +62,5 @@ The owner approved the current French and English website content, the six-produ
 ## Launch gates and development inputs
 
 - **Required before launch.** Obtain AWS access and explicit deployment and public release authorization. Confirm wholesale enquiry routing if separate routing is needed, and verify the configured WhatsApp and email handoffs on a supported device. Verify DNS, HTTPS and production behavior before release.
-- **Approved for BD-P006.** Use licensed Unsplash photographs for the hero, catalogue and supporting sections. Select images consistent with a family-oriented bakery and match product appearance where known. Label stock photographs as illustrations and serve optimized local files with localized alternative text. [Image sources](IMAGE_SOURCES.md) records the photographer, source and licence for each photograph. For Banana, the current image illustrates baking in general because the product’s appearance is unconfirmed.
+- **Approved for BD-P006.** Use licensed Unsplash photographs for the hero, catalogue and supporting sections. Select images consistent with a family-oriented bakery and match product appearance where known. Label stock photographs as illustrations and serve optimized local files with localized alternative text. [Image sources](IMAGE_SOURCES.md) records the photographer, source and licence for each photograph. Kumba, Big round and Banana use neutral branded cards pending verified product imagery.
 - **Hosting and language.** Use the existing Next.js, TypeScript and Tailwind CSS app with AWS Amplify static hosting. English is the owner-approved default language. The neutral root directs to `/en/` and each locale pair uses its English URL as `x-default`. Preserve all French routes and French-market targeting. Infrastructure provisioning and deployment are pending access and approval.

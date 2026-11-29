@@ -21,7 +21,7 @@ Provide all five pages in English and French, with a language switch on each pag
 - Use the approved logo and slogan, “Your satisfaction is our success.” Preserve the brand at launch.
 - Reflect affordability, a family orientation and a mix of modern and traditional baking. Use clean layouts, readable typography, warm product photography and consistent calls to action.
 - The official palette is primary red `#C8102E`, secondary dark blue `#003B71` and accent golden yellow `#F4B41A`. Use red for primary actions, dark blue for headings, navigation and secondary actions, and golden yellow for warm highlights. Use white as a functional neutral for surfaces and accessible text.
-- Use the official wheat-and-wordmark logo from the right side of `docs/Logos.pdf`. Preserve its original artwork, colours and proportions. Use approved copy and packaging artwork where available. The owner approved licensed Unsplash photography for illustrative use. Label stock photos on the site, serve optimized local files and record credits in [Image sources](docs/IMAGE_SOURCES.md). Publish only verified product and business claims.
+- Use the owner-supplied SVG `web/src/assets/images/Logo/BONJOURDOUALA-LOGO-V1.svg` as the official logo master. Preserve its original artwork, colours, proportions and transparency. Keep the logo visible and noticeable in the header and footer. Serve it by URL string, never as a module import in shared config. Use approved copy and packaging artwork where available. The owner approved licensed Unsplash photography for illustrative use. Label stock photos on the site, serve optimized local files and record credits in [Image sources](docs/IMAGE_SOURCES.md). Publish only verified product and business claims.
 
 ## Development conventions
 
