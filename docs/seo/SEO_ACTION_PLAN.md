@@ -25,6 +25,8 @@ The protected/public build policy (SEO-01), per-page `x-default` annotations (SE
 
 ## Preliminary keyword-to-page mapping
 
+Apply the [confirmed product scope and local terminology research](LOCAL_BREAD_KEYWORD_RESEARCH.md) before selecting targets. The broader queries below remain discovery candidates and can include buyers seeking products outside the bakery’s range.
+
 | Candidate | Intent | Primary destination | Evidence and next check |
 | --- | --- | --- | --- |
 | Boulangerie à Douala | Discover a bakery | `/fr/` | Existing city-level relevance in metadata; check French search impressions after indexing. |

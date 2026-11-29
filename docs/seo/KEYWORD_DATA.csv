@@ -1,0 +1,25 @@
+query,language,geographic_modifier,intent,candidate_page,disposition,evidence_url,interpretation,monthly_volume,observed_rank
+fournisseur de pain en gros à Douala,fr,Douala,B2B supply,/fr/revendeurs/,priority,https://kfs-cm.com/,Commercial modifiers fit professional supply.,unknown,not measured
+approvisionnement en pain pour revendeurs à Douala,fr,Douala,B2B supply,/fr/revendeurs/,test,https://kfs-cm.com/,Buyer wording to verify through interviews.,unknown,not measured
+wholesale bread supplier in Douala,en,Douala,B2B supply,/en/wholesale/,priority,https://kfs-cm.com/,Qualified commercial intent.,unknown,not measured
+bread supplier for shops in Douala,en,Douala,B2B supply,/en/wholesale/,test,https://kfs-cm.com/,Natural variant; reseller demand unverified.,unknown,not measured
+pain Kumba Douala,fr,Douala,product discovery,/fr/produits/,priority,https://www.nada.stat.cm/index.php/catalog/189/download/1744,Cameroonian terminology; city-level demand unknown.,unknown,not measured
+Kumba bread Douala,en,Douala,product discovery,/en/products/,priority,https://www.scc-cameroun.com/,Cameroonian industry usage; bare Kumba can be a place.,unknown,not measured
+pain gâteau Douala,fr,Douala,mixed product and recipe,/fr/produits/,qualified only,https://amp.dw.com/fr/le-prix-du-pain-grimpe-au-cameroun/a-62516555,Documented bread meaning; qualify with bread and place.,unknown,not measured
+gâteau Kumba,fr,Cameroon,unverified phrase,,defer,https://www.scc-cameroun.com/,Uses Kumba Bread only; exact combined wording not substantiated.,unknown,not measured
+gâteau Douala,fr,Douala,confectionery,,exclude,https://maligah.com/entreprises/details/maison-h?id=40925,Off-scope cake intent in sampled result.,unknown,not measured
+pain Agege Douala,fr,Douala,mixed product and recipe,/fr/produits/,test,https://agegefoods.com/pages/about-us-1,Broader evidence is Nigerian; local term owner-confirmed.,unknown,not measured
+Agege bread Douala,en,Douala,mixed product and recipe,/en/products/,test,https://guardian.ng/life/homemade-agege-bread-delicious-recipe/,Recipe ambiguity; modifier needed.,unknown,not measured
+pain blanc Douala,fr,Douala,mixed bread styles,/fr/,secondary,https://www.nada.stat.cm/index.php/catalog/189/download/1744,Pain blanc can also mean baguette.,unknown,not measured
+pain blanc moelleux à Douala,fr,Douala,category discovery,/fr/,positioning,https://www.nada.stat.cm/index.php/catalog/189/download/1744,Owner-confirmed category; paired query demand unknown.,unknown,not measured
+pain moelleux Douala,fr,Douala,texture and recipes,/fr/,secondary,https://complexemerlo.com/,Texture appears in product description; Douala seller status unconfirmed.,unknown,not measured
+pain de mie Douala,fr,Douala,product discovery,/fr/produits/,secondary,https://anor.cm/eservices/certified-enterprises,Local category evidence; use where product matches.,unknown,not measured
+soft white bread in Douala,en,Douala,category discovery,/en/,positioning,https://anor.cm/eservices/certified-enterprises,Adjacent registered products; owner-confirmed scope.,unknown,not measured
+soft white bread catalogue Douala,en,Douala,editorial shorthand,/en/products/,deprioritize,https://www.scc-cameroun.com/,Use natural product queries instead in research.,unknown,not measured
+Bonjour Douala bakery story,en,Douala,branded research,/en/about/,keep,https://bonjourdouala.com/en/about/,Branded intent; volume unknown.,unknown,not measured
+histoire de Bonjour Douala,fr,Douala,branded research,/fr/a-propos/,keep,https://bonjourdouala.com/fr/a-propos/,Branded intent; volume unknown.,unknown,not measured
+Bonjour Douala contact,en,Douala,contact,/en/contact/,keep,https://bonjourdouala.com/en/contact/,Contact and navigation intent.,unknown,not measured
+contact Bonjour Douala,fr,Douala,contact,/fr/contact/,keep,https://bonjourdouala.com/fr/contact/,Contact and navigation intent.,unknown,not measured
+livraison de pain à Nyalla,fr,Nyalla,household delivery,,defer,https://complexesantalucia.com/courses-en-ligne-douala/?location=akwa-nord,Adjacent pickup evidence only; activation pending.,unknown,not measured
+livraison de pain à domicile à Douala,fr,Douala,household delivery,,defer,https://www.lemoulindefrance.com/contact,Local ordering comparator; activation pending.,unknown,not measured
+bread delivery in Nyalla,en,Nyalla,household delivery,,defer,https://www.lemoulindefrance.com/contact,Research probe; activation pending.,unknown,not measured
