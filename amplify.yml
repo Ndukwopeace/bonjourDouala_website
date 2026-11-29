@@ -11,6 +11,9 @@ applications:
             - npm --prefix web ci
         build:
           commands:
+            # Guard against silently de-indexing production: the production branch must build in public-indexing mode.
+            - 'if [ "$AWS_BRANCH" = "main" ] && [ "$BD_PUBLIC_INDEXING" != "true" ]; then echo "BD_PUBLIC_INDEXING must be true on the production branch (main)" >&2; exit 1; fi'
+            - echo "Branch ${AWS_BRANCH:-unknown}, BD_PUBLIC_INDEXING=${BD_PUBLIC_INDEXING:-unset}"
             - npm --prefix web run build
             - npm --prefix web run verify:export
             - test -f web/out/index.html
